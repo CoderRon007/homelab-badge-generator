@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Homelab Badge Generator · Coder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="layout">
+    <section class="panel form-panel">
+      <header class="panel-head">
+        <h1>Coder Homelab</h1>
+        <span class="eyebrow">HOMELAB LICENSE</span>
+      </header>
+
+      <div class="identity">
+        <label class="photo-drop" id="photoDrop" for="photoInput" tabindex="0">
+          <img id="photoPreview" alt="" hidden />
+          <span class="photo-empty" id="photoEmpty">
+            <span class="plus">+</span>
+            <span class="mono">PHOTO</span>
+          </span>
+          <input type="file" id="photoInput" accept="image/*" hidden />
+        </label>
+
+        <div class="fields">
+          <label class="field">
+            <span class="mono label">NAME</span>
+            <input id="name" type="text" maxlength="40" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span class="mono label">GITHUB USERNAME (OPTIONAL)</span>
+            <input id="github" type="text" maxlength="39" placeholder="" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="mono label">INFRASTRUCTURE</span>
+            <input id="infra" type="text" maxlength="80" placeholder="e.g. Proxmox · k3s · Docker" />
+          </label>
+          <label class="field">
+            <span class="mono label">HARDWARE</span>
+            <input id="hardware" type="text" maxlength="80" placeholder="e.g. 3x Lenovo M920q · Synology DS920+" />
+          </label>
+        </div>
+      </div>
+
+      <div class="chips" id="chips" role="group" aria-label="Why I homelab">
+        <button type="button" class="chip" aria-pressed="false">Control</button>
+        <button type="button" class="chip" aria-pressed="false">Learning</button>
+        <button type="button" class="chip" aria-pressed="false">Customization</button>
+        <button type="button" class="chip" aria-pressed="false">Privacy</button>
+        <button type="button" class="chip" aria-pressed="false">Mastery</button>
+        <button type="button" class="chip" aria-pressed="false">Experimentation</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="download">Download badge (PNG)</button>
+        <button type="button" class="btn ghost" id="reset">Reset</button>
+      </div>
+    </section>
+
+    <section class="panel preview-panel">
+      <span class="mono label preview-label">LIVE PREVIEW</span>
+      <div class="lanyard" aria-hidden="true"></div>
+      <canvas id="badge" width="1080" height="1620" aria-label="Badge preview"></canvas>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

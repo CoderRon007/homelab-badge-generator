@@ -1,0 +1,256 @@
+// Homelab Badge Generator: live canvas badge (1080x1620, 2:3 portrait like a 4x6 conference badge)
+(() => {
+  const W = 1080, H = 1620;
+  const C = {
+    black: "#090B0B", cinder: "#18171A", smoke: "#2F2D33", white: "#FFFFFF",
+    ember: "#FF8067", sunset: "#A13000", muted: "#8D8A93", purple: "#BC7CFF",
+  };
+  const SANS = '"Geist", "Inter", system-ui, sans-serif';
+  const MONO = '"Geist Mono", ui-monospace, Menlo, monospace';
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("badge");
+  const ctx = canvas.getContext("2d");
+  const inputs = { name: $("name"), github: $("github"), infra: $("infra"), hardware: $("hardware") };
+  const chips = [...document.querySelectorAll(".chip")];
+  const photoInput = $("photoInput"), photoDrop = $("photoDrop"), photoPreview = $("photoPreview"), photoEmpty = $("photoEmpty");
+
+  let photo = null; // HTMLImageElement
+  const logo = new Image();
+  logo.src = "logo-white.svg";
+  logo.onload = () => render();
+
+  // ---------- helpers ----------
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+  const font = (weight, size, fam = SANS) => `${weight} ${size}px ${fam}`;
+
+  function fitText(text, maxW, weight, start, min, fam = SANS) {
+    let size = start;
+    ctx.font = font(weight, size, fam);
+    while (size > min && ctx.measureText(text).width > maxW) { size -= 2; ctx.font = font(weight, size, fam); }
+    return size;
+  }
+
+  function wrap(text, maxW, maxLines) {
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines = []; let line = "";
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width <= maxW) line = test;
+      else { if (line) lines.push(line); line = w; }
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) {
+      const kept = lines.slice(0, maxLines);
+      let last = kept[maxLines - 1];
+      while (ctx.measureText(last + "…").width > maxW && last.length) last = last.slice(0, -1);
+      kept[maxLines - 1] = last + "…";
+      return kept;
+    }
+    return lines;
+  }
+
+  function hash(str) {
+    let h = 2166136261;
+    for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  function initials(name) {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+  }
+
+  function state() {
+    return {
+      name: inputs.name.value.trim(),
+      github: inputs.github.value.trim().replace(/^@/, "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/$/, ""),
+      infra: inputs.infra.value.trim(),
+      hardware: inputs.hardware.value.trim(),
+      why: chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.textContent.trim()),
+    };
+  }
+
+  // ---------- render ----------
+  function render() {
+    const s = state();
+    const pad = 84;
+    ctx.clearRect(0, 0, W, H);
+
+    // card base
+    ctx.save();
+    rr(0, 0, W, H, 56); ctx.clip();
+    ctx.fillStyle = C.cinder; ctx.fillRect(0, 0, W, H);
+
+    // ambient glow (environmental, not on the logo)
+    let g = ctx.createRadialGradient(W * 0.9, -60, 40, W * 0.9, -60, 900);
+    g.addColorStop(0, "rgba(255,128,103,0.55)"); g.addColorStop(0.45, "rgba(161,48,0,0.25)"); g.addColorStop(1, "rgba(161,48,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    g = ctx.createRadialGradient(-80, H * 0.62, 20, -80, H * 0.62, 700);
+    g.addColorStop(0, "rgba(188,124,255,0.22)"); g.addColorStop(1, "rgba(188,124,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // subtle grid texture
+    ctx.strokeStyle = "rgba(255,255,255,0.025)"; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
+
+    // lanyard slot
+    ctx.fillStyle = C.black; rr(W / 2 - 90, 44, 180, 30, 15); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 2; ctx.stroke();
+
+    // header: logo + HOMELAB LICENSE
+    const logoH = 34, logoW = logo.naturalWidth ? logoH * (1320.81 / 200) : 0;
+    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, pad, 128, logoW, logoH);
+    ctx.fillStyle = C.muted; ctx.font = font(500, 26, MONO); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText("HOMELAB LICENSE", W - pad, 128 + logoH / 2);
+    ctx.textAlign = "left";
+
+    // title
+    ctx.fillStyle = C.white; ctx.textBaseline = "alphabetic"; ctx.font = font(800, 104);
+    ctx.fillText("Homelab", pad - 4, 300);
+
+    // photo
+    const ps = 400, px = pad, py = 352;
+    ctx.save(); rr(px, py, ps, ps, 40); ctx.clip();
+    if (photo) {
+      const r = Math.max(ps / photo.naturalWidth, ps / photo.naturalHeight);
+      const w = photo.naturalWidth * r, h = photo.naturalHeight * r;
+      ctx.drawImage(photo, px + (ps - w) / 2, py + (ps - h) / 2, w, h);
+    } else {
+      const pg = ctx.createLinearGradient(px, py, px + ps, py + ps);
+      pg.addColorStop(0, "#2a2730"); pg.addColorStop(1, "#1f1d22");
+      ctx.fillStyle = pg; ctx.fillRect(px, py, ps, ps);
+      ctx.fillStyle = "#55525b"; ctx.font = font(800, 150); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(initials(s.name), px + ps / 2, py + ps / 2 + 6);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    }
+    ctx.restore();
+    ctx.strokeStyle = C.ember; ctx.lineWidth = 6; rr(px, py, ps, ps, 40); ctx.stroke();
+
+    // side column next to photo: license id + barcode
+    const id = "HL-" + String(hash((s.name || "homelab") + s.github) % 100000).padStart(5, "0");
+    const sx = px + ps + 48, sw = W - pad - sx;
+    ctx.fillStyle = C.ember; ctx.font = font(500, 24, MONO); ctx.fillText("LICENSE NO.", sx, py + 30);
+    ctx.fillStyle = C.white; ctx.font = font(600, 46, MONO); ctx.fillText(id, sx, py + 86);
+    ctx.fillStyle = C.ember; ctx.font = font(500, 24, MONO); ctx.fillText("ISSUED", sx, py + 156);
+    ctx.fillStyle = C.white; ctx.font = font(600, 36, MONO);
+    ctx.fillText(new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }).toUpperCase(), sx, py + 202);
+    // barcode
+    let seed = hash(id + s.name);
+    const rand = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822507) >>> 0), (seed % 1000) / 1000);
+    let bx = sx; const by = py + 250, bh = ps - 250;
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    while (bx < sx + sw - 6) { const bw = 3 + Math.floor(rand() * 9); if (rand() > 0.38) ctx.fillRect(bx, by, Math.min(bw, sx + sw - bx), bh); bx += bw + 3 + Math.floor(rand() * 5); }
+
+    // name
+    const nameText = s.name || "Your Name";
+    const nameY = py + ps + 140;
+    const nsize = fitText(nameText, W - pad * 2, 800, 108, 56);
+    ctx.fillStyle = s.name ? C.white : "#55525b"; ctx.font = font(800, nsize);
+    ctx.fillText(nameText, pad - 2, nameY);
+
+    // github
+    let y = nameY + 62;
+    if (s.github) {
+      ctx.fillStyle = C.ember; ctx.font = font(500, 38, MONO);
+      ctx.fillText("@" + s.github, pad, y);
+      y += 40;
+    }
+
+    // divider
+    y += 34;
+    ctx.strokeStyle = C.smoke; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+
+    // fields
+    const field = (label, value, yy) => {
+      ctx.fillStyle = C.ember; ctx.font = font(500, 24, MONO); ctx.fillText(label, pad, yy);
+      ctx.font = font(600, 38); ctx.fillStyle = value ? C.white : "#55525b";
+      const lines = wrap(value || "—", W - pad * 2, 2);
+      lines.forEach((l, i) => ctx.fillText(l, pad, yy + 50 + i * 46));
+      return yy + 50 + (lines.length - 1) * 46;
+    };
+    y = field("INFRASTRUCTURE", s.infra, y + 56);
+    y = field("HARDWARE", s.hardware, y + 64);
+
+    // why chips
+    const footerH = 150, footerY = H - footerH;
+    if (s.why.length) {
+      y += 56;
+      ctx.fillStyle = C.ember; ctx.font = font(500, 24, MONO); ctx.fillText("WHY I HOMELAB", pad, y);
+      y += 22;
+      ctx.font = font(700, 30);
+      let cx = pad, cy = y; const ch = 62, gap = 14;
+      for (const w of s.why) {
+        const cw = ctx.measureText(w).width + 56;
+        if (cx + cw > W - pad) { cx = pad; cy += ch + gap; }
+        if (cy + ch > footerY - 24) break;
+        ctx.fillStyle = C.sunset; rr(cx, cy, cw, ch, ch / 2); ctx.fill();
+        ctx.fillStyle = C.white; ctx.textBaseline = "middle"; ctx.fillText(w, cx + 28, cy + ch / 2 + 1); ctx.textBaseline = "alphabetic";
+        cx += cw + gap;
+      }
+    }
+
+    // footer band (role strip, like a conference badge)
+    ctx.fillStyle = C.sunset; ctx.fillRect(0, footerY, W, footerH);
+    const fg = ctx.createLinearGradient(0, footerY, W, footerY);
+    fg.addColorStop(0, "rgba(255,128,103,0.0)"); fg.addColorStop(1, "rgba(255,128,103,0.35)");
+    ctx.fillStyle = fg; ctx.fillRect(0, footerY, W, footerH);
+    ctx.fillStyle = C.white; ctx.font = font(800, 64); ctx.textBaseline = "middle";
+    ctx.fillText("HOMELABBER", pad, footerY + footerH / 2 + 2);
+    ctx.font = font(500, 26, MONO); ctx.textAlign = "right"; ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText("CODER.COM/HOMELAB", W - pad, footerY + footerH / 2 + 2);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+
+    ctx.restore();
+    // inner border
+    ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 2; rr(1, 1, W - 2, H - 2, 56); ctx.stroke();
+  }
+
+  // ---------- events ----------
+  Object.values(inputs).forEach((el) => el.addEventListener("input", render));
+  chips.forEach((c) => c.addEventListener("click", () => {
+    c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    render();
+  }));
+
+  function loadPhoto(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      photo = img;
+      photoPreview.src = url; photoPreview.hidden = false; photoEmpty.hidden = true;
+      photoDrop.classList.add("has-photo");
+      render();
+    };
+    img.src = url;
+  }
+  photoInput.addEventListener("change", (e) => loadPhoto(e.target.files[0]));
+  photoDrop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); photoInput.click(); } });
+  ["dragenter", "dragover"].forEach((t) => photoDrop.addEventListener(t, (e) => { e.preventDefault(); photoDrop.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach((t) => photoDrop.addEventListener(t, (e) => { e.preventDefault(); photoDrop.classList.remove("drag"); }));
+  photoDrop.addEventListener("drop", (e) => loadPhoto(e.dataTransfer.files[0]));
+
+  $("download").addEventListener("click", () => {
+    const s = state();
+    const slug = (s.name || "homelab").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    canvas.toBlob((blob) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `coder-homelab-badge-${slug}.png`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, "image/png");
+  });
+
+  $("reset").addEventListener("click", () => {
+    Object.values(inputs).forEach((el) => (el.value = ""));
+    chips.forEach((c) => c.setAttribute("aria-pressed", "false"));
+    photo = null; photoInput.value = ""; photoPreview.hidden = true; photoEmpty.hidden = false;
+    photoDrop.classList.remove("has-photo");
+    render();
+  });
+
+  render();
+  if (document.fonts) document.fonts.ready.then(render);
+})();
