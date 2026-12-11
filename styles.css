@@ -100,3 +100,6 @@ body { background-attachment: fixed; }
 @keyframes blink { 50% { opacity: 0; } }
 .privacy { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
 .privacy.error { color: var(--ember); }
+.field.invalid { border-color: #ff4d4d; }
+.field.invalid .label { color: #ff6b6b; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }

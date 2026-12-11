@@ -62,12 +62,14 @@
     return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
   }
 
+  const flagged = new Set();
+  const safe = (k) => (flagged.has(k) ? "" : inputs[k].value.trim());
   function state() {
     return {
-      name: inputs.name.value.trim(),
-      github: inputs.github.value.trim().replace(/^@/, "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/$/, ""),
-      infra: inputs.infra.value.trim(),
-      hardware: inputs.hardware.value.trim(),
+      name: safe("name"),
+      github: safe("github"),
+      infra: safe("infra"),
+      hardware: safe("hardware"),
       why: chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.textContent.trim()),
     };
   }
@@ -100,11 +102,11 @@
     ctx.fillStyle = C.black; rr(W / 2 - 90, 44, 180, 30, 15); ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 2; ctx.stroke();
 
-    // header: official Coder HomeLab logo (vertical lockup) + HOMELAB LICENSE
+    // header: official Coder HomeLab logo (vertical lockup) + HOMELAB COMMUNITY
     const logoW = 447, logoH = 152, logoY = 112;
     if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, pad, logoY, logoW, logoH);
     ctx.fillStyle = C.muted; ctx.font = font(500, 26, MONO); ctx.textAlign = "right"; ctx.textBaseline = "top";
-    ctx.fillText("HOMELAB LICENSE", W - pad, logoY + 4);
+    ctx.fillText("HOMELAB COMMUNITY", W - pad, logoY + 4);
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 
     // photo
@@ -208,14 +210,41 @@
   }
 
   // ---------- events ----------
-  Object.values(inputs).forEach((el) => el.addEventListener("input", render));
+  // ---------- content filter (emojis, symbols, inappropriate words) ----------
+  const M = window.BadgeModeration;
+  const statusEl = $("status");
+  const PRIVACY = "Your photo and details never leave your browser. Nothing is uploaded or stored.";
+  const downloadBtn = $("download");
+  function setStatus(msg, isError) { statusEl.textContent = msg || PRIVACY; statusEl.classList.toggle("error", !!isError); }
+  function checkField(k, { fromTyping = false } = {}) {
+    const el = inputs[k];
+    const { value, stripped } = M.sanitize(el.value, { github: k === "github" });
+    if (value !== el.value) {
+      const pos = Math.max(0, (el.selectionStart || value.length) - (el.value.length - value.length));
+      el.value = value;
+      if (fromTyping && document.activeElement === el) el.setSelectionRange(pos, pos);
+    }
+    const bad = M.isInappropriate(value);
+    if (bad) flagged.add(k); else flagged.delete(k);
+    el.closest(".field").classList.toggle("invalid", bad);
+    el.setAttribute("aria-invalid", bad ? "true" : "false");
+    return { stripped, bad };
+  }
+  function refresh(result) {
+    downloadBtn.disabled = flagged.size > 0;
+    if (flagged.size) setStatus("Let's keep it friendly: please remove the word that isn't allowed. Highlighted fields stay off the badge until then.", true);
+    else if (result && result.stripped) setStatus("Emojis and special symbols aren't allowed on badges, so they were removed.", true);
+    else setStatus();
+    render();
+  }
+  Object.keys(inputs).forEach((k) => inputs[k].addEventListener("input", () => refresh(checkField(k, { fromTyping: true }))));
   chips.forEach((c) => c.addEventListener("click", () => {
     c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true");
     render();
   }));
 
   function loadPhoto(file) {
-    const status = document.getElementById("status");
+    const status = statusEl;
     if (!file) return;
     if (!/^image\/(png|jpe?g|webp|gif|avif|heic|heif)$/i.test(file.type)) { status.textContent = "Please choose a PNG, JPG, WebP or GIF image."; status.classList.add("error"); return; }
     if (file.size > 15 * 1024 * 1024) { status.textContent = "That photo is over 15 MB. Please pick a smaller one."; status.classList.add("error"); return; }
@@ -237,7 +266,8 @@
   ["dragleave", "drop"].forEach((t) => photoDrop.addEventListener(t, (e) => { e.preventDefault(); photoDrop.classList.remove("drag"); }));
   photoDrop.addEventListener("drop", (e) => loadPhoto(e.dataTransfer.files[0]));
 
-  $("download").addEventListener("click", () => {
+  downloadBtn.addEventListener("click", () => {
+    if (flagged.size) return;
     const s = state();
     const slug = (s.name || "homelab").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     canvas.toBlob((blob) => {
@@ -249,6 +279,8 @@
 
   $("reset").addEventListener("click", () => {
     Object.values(inputs).forEach((el) => (el.value = ""));
+    Object.keys(inputs).forEach((k) => checkField(k));
+    setStatus(); downloadBtn.disabled = false;
     chips.forEach((c) => c.setAttribute("aria-pressed", "false"));
     photo = null; photoInput.value = ""; photoPreview.hidden = true; photoEmpty.hidden = false;
     photoDrop.classList.remove("has-photo");
@@ -257,10 +289,11 @@
 
   // Optional prefill from URL (?name=&github=&infra=&hardware=&why=Learning,Privacy), handy for sharing/testing
   const qp = new URLSearchParams(location.search);
-  for (const k of Object.keys(inputs)) if (qp.get(k)) inputs[k].value = qp.get(k);
+  let preStripped = false;
+  for (const k of Object.keys(inputs)) if (qp.get(k)) { inputs[k].value = qp.get(k); preStripped = checkField(k).stripped || preStripped; }
   const preWhy = (qp.get("why") || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
   chips.forEach((c) => { if (preWhy.includes(c.textContent.trim().toLowerCase())) c.setAttribute("aria-pressed", "true"); });
 
-  render();
+  refresh({ stripped: preStripped });
   if (document.fonts) Promise.all([document.fonts.load(`800 40px "Geist"`), document.fonts.load(`500 20px "Geist Mono"`)]).catch(() => {}).finally(render);
 })();
