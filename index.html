@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.hsforms.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <title>Homelab Badge Generator · Coder</title>
   <link rel="stylesheet" href="styles.css" />
@@ -27,13 +27,10 @@
         <input id="gateAgree" type="checkbox" required />
         <span>I agree that my badge will not go against the <a id="gateGuidelines" target="_blank" rel="noopener noreferrer">Coder community guidelines</a>.</span>
       </label>
-      <label class="check" id="gateUpdatesRow" hidden>
-        <input id="gateUpdates" type="checkbox" />
-        <span>Send me Coder HomeLab community updates (optional).</span>
-      </label>
+      <div class="hp" aria-hidden="true"><label>Website <input id="gateWebsite" name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
       <p class="gate-error" id="gateError" role="alert" hidden></p>
       <button type="submit" class="btn primary gate-btn" id="gateSubmit">Unlock the badge generator</button>
-      <p class="gate-note mono" id="gateDataNote" hidden>Coder stores your name and email to provide this tool, as described in the <a id="gatePrivacy" target="_blank" rel="noopener noreferrer">Coder privacy policy</a>. Your photo and badge details never leave your browser.</p>
+      <p class="gate-note mono" id="gateDataNote" hidden>Coder stores your name, email and the badge details you enter to run the HomeLab community program, as described in the <a id="gatePrivacy" target="_blank" rel="noopener noreferrer">Coder privacy policy</a>. Your photo never leaves your browser.</p>
       <p class="gate-note mono" id="gateLocalNote" hidden>Your name, email, photo and badge details stay in your browser.</p>
     </form>
   </div>

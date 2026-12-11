@@ -213,7 +213,7 @@
   // ---------- content filter (emojis, symbols, inappropriate words) ----------
   const M = window.BadgeModeration;
   const statusEl = $("status");
-  const PRIVACY = "Your photo and details never leave your browser. Nothing is uploaded or stored.";
+  const PRIVACY = (window.BADGE_CONFIG && window.BADGE_CONFIG.api && !/[.]github[.]io$/i.test(location.hostname)) ? "Your photo never leaves your browser. When you download, Coder saves the badge text (not the photo) with your sign-up." : "Your photo and details never leave your browser. Nothing is uploaded or stored.";
   const downloadBtn = $("download");
   function setStatus(msg, isError) { statusEl.textContent = msg || PRIVACY; statusEl.classList.toggle("error", !!isError); }
   function checkField(k, { fromTyping = false } = {}) {
@@ -248,7 +248,7 @@
     if (!file) return;
     if (!/^image\/(png|jpe?g|webp|gif|avif|heic|heif)$/i.test(file.type)) { status.textContent = "Please choose a PNG, JPG, WebP or GIF image."; status.classList.add("error"); return; }
     if (file.size > 15 * 1024 * 1024) { status.textContent = "That photo is over 15 MB. Please pick a smaller one."; status.classList.add("error"); return; }
-    status.textContent = "Your photo and details never leave your browser. Nothing is uploaded or stored."; status.classList.remove("error");
+    setStatus();
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
@@ -269,6 +269,17 @@
   downloadBtn.addEventListener("click", () => {
     if (flagged.size) return;
     const s = state();
+    // Save the badge details (never the photo) with the sign-up, when the site runs on Vercel.
+    const cfg = window.BADGE_CONFIG || {};
+    if (cfg.api && !/\.github\.io$/i.test(location.hostname)) {
+      let signupId = null;
+      try { signupId = localStorage.getItem("coder-homelab-signup-id"); } catch (_) {}
+      const badgeNo = "HL-" + String(hash((s.name || "homelab") + s.github) % 100000).padStart(5, "0");
+      fetch(`${cfg.api}/badge`, {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ signupId, name: s.name, github: s.github, infrastructure: s.infra, hardware: s.hardware, why: s.why, badgeNo, hadPhoto: Boolean(photo) }),
+      }).catch(() => {});
+    }
     const slug = (s.name || "homelab").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     canvas.toBlob((blob) => {
       const a = document.createElement("a");

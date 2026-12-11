@@ -6,10 +6,10 @@ A dark-mode web page for the Coder HomeLab community. Upload a photo, fill in Na
 
 ## Privacy
 
-- Unlock form: visitors enter their name and email and agree to the [Coder community guidelines](https://coder.com/docs/about/contributing/CODE_OF_CONDUCT) before using the generator. By default (empty `formGuid` in `config.js`) nothing is sent anywhere. When a HubSpot form GUID is set, only the name, email and consent go to HubSpot, and the overlay links the [Coder privacy policy](https://coder.com/legal/privacy-policy).
-- Photos and badge details are never uploaded, stored or sent anywhere.
-- The browser remembers that the generator was unlocked (one local storage flag, no email or name).
-- No cookies, analytics or trackers. Fonts and logos are served from this site, and a Content Security Policy blocks every other origin except the HubSpot form endpoint (api.hsforms.com), which is only called when a form GUID is configured.
+- Unlock form: visitors enter their name and email and agree to the [Coder community guidelines](https://coder.com/docs/about/contributing/CODE_OF_CONDUCT) before using the generator. On Vercel, the sign-up and the badge text are saved for Coder (see Backend below) and the overlay links the [Coder privacy policy](https://coder.com/legal/privacy-policy).
+- Photos are never uploaded, stored or sent anywhere.
+- The browser remembers that the generator was unlocked (a local storage flag and the opaque sign-up id, no email or name).
+- No cookies, analytics or trackers. Fonts and logos are served from this site, and a Content Security Policy blocks every other origin.
 - The downloaded PNG is redrawn on a canvas, so it carries none of the original photo's metadata (EXIF, GPS location).
 - The site is hosted on GitHub Pages, which keeps its own standard access logs (see GitHub's privacy statement).
 
@@ -34,3 +34,17 @@ The badge number is decorative. It is not a Coder license key and does not grant
 - `fonts/` Geist and Geist Mono (SIL Open Font License 1.1, see `fonts/LICENSE.txt`)
 
 The Coder and Coder HomeLab names and logos are trademarks of Coder and are not covered by any code license.
+
+## Backend (Vercel)
+
+On Vercel the site also runs three functions in `api/`, backed by Postgres (Neon via the Vercel Storage tab):
+
+- `POST /api/unlock` saves the unlock form (name, email, guidelines agreement, country, time) and returns a sign-up id.
+- `POST /api/badge` saves the badge text on each download (name, GitHub, infrastructure, hardware, why-I-homelab choices, badge number, whether a photo was used), linked to the sign-up. The photo itself is never sent.
+- `GET /admin` is a password-protected view with totals, the latest records, CSV exports and a delete-by-email form for privacy requests.
+
+Inputs are re-validated and filtered on the server, cross-site posts are rejected, a hidden field catches bots, and sign-ups are rate-limited per email. Records older than `RETENTION_DAYS` (default 365) are deleted automatically.
+
+Environment variables: `DATABASE_URL` (or `POSTGRES_URL`, added by the Neon integration), `ADMIN_PASSWORD` (12+ characters), optional `RETENTION_DAYS`. Tables are created automatically on first use.
+
+The GitHub Pages copy has no backend, so it keeps everything in the browser. Set `canonicalUrl` in `config.js` to send its visitors to the Vercel site.

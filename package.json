@@ -1,0 +1,9 @@
+{
+  "name": "homelab-badge-generator",
+  "private": true,
+  "description": "Coder HomeLab badge generator: static site + Vercel functions that store sign-ups and badge details in Postgres.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
