@@ -90,3 +90,9 @@ body {
 
 body { background-attachment: fixed; }
 [hidden] { display: none !important; }
+.panel-head h1.brand { line-height: 0; }
+.panel-head h1.brand img { height: clamp(32px, 4vw, 46px); width: auto; display: block; }
+.panel-head { align-items: center; }
+.tinker { color: var(--ember); }
+.tinker::after { content: ""; display: inline-block; width: 0.55em; height: 1em; margin-left: 4px; vertical-align: -2px; background: var(--ember); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }

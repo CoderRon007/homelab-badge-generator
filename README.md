@@ -15,4 +15,4 @@ No build step or dependencies. Everything runs in the browser (photos never leav
 - `index.html` form + live preview
 - `styles.css` dark theme (Coder palette: Black, Cinder, Smoke, Ember, Sunset)
 - `app.js` canvas badge renderer + PNG export
-- `logo-white.svg` official Coder wordmark
+- `homelab-logo-*.svg` official Coder HomeLab logos (from the program logo pack)

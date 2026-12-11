@@ -17,7 +17,7 @@
 
   let photo = null; // HTMLImageElement
   const logo = new Image();
-  logo.src = "logo-white.svg";
+  logo.src = "homelab-logo-vertical-white.svg"; // official Coder HomeLab logo (vertical lockup)
   logo.onload = () => render();
 
   // ---------- helpers ----------
@@ -100,19 +100,15 @@
     ctx.fillStyle = C.black; rr(W / 2 - 90, 44, 180, 30, 15); ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 2; ctx.stroke();
 
-    // header: logo + HOMELAB LICENSE
-    const logoH = 34, logoW = logo.naturalWidth ? logoH * (1320.81 / 200) : 0;
-    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, pad, 128, logoW, logoH);
-    ctx.fillStyle = C.muted; ctx.font = font(500, 26, MONO); ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.fillText("HOMELAB LICENSE", W - pad, 128 + logoH / 2);
-    ctx.textAlign = "left";
-
-    // title
-    ctx.fillStyle = C.white; ctx.textBaseline = "alphabetic"; ctx.font = font(800, 104);
-    ctx.fillText("Homelab", pad - 4, 300);
+    // header: official Coder HomeLab logo (vertical lockup) + HOMELAB LICENSE
+    const logoW = 447, logoH = 152, logoY = 112;
+    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, pad, logoY, logoW, logoH);
+    ctx.fillStyle = C.muted; ctx.font = font(500, 26, MONO); ctx.textAlign = "right"; ctx.textBaseline = "top";
+    ctx.fillText("HOMELAB LICENSE", W - pad, logoY + 4);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 
     // photo
-    const ps = 400, px = pad, py = 352;
+    const ps = 400, px = pad, py = 318;
     ctx.save(); rr(px, py, ps, ps, 40); ctx.clip();
     if (photo) {
       const r = Math.max(ps / photo.naturalWidth, ps / photo.naturalHeight);
@@ -198,9 +194,12 @@
     fg.addColorStop(0, "rgba(255,128,103,0.0)"); fg.addColorStop(1, "rgba(255,128,103,0.35)");
     ctx.fillStyle = fg; ctx.fillRect(0, footerY, W, footerH);
     ctx.fillStyle = C.white; ctx.font = font(800, 64); ctx.textBaseline = "middle";
-    ctx.fillText("HOMELABBER", pad, footerY + footerH / 2 + 2);
-    ctx.font = font(500, 26, MONO); ctx.textAlign = "right"; ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillText("CODER.COM", W - pad, footerY + footerH / 2 + 2);
+    const tink = "Tinkering…";
+    ctx.fillText(tink, pad, footerY + footerH / 2 + 2);
+    const tw = ctx.measureText(tink).width;
+    ctx.fillRect(pad + tw + 14, footerY + footerH / 2 - 30, 30, 60); // Blink cursor
+    ctx.font = font(600, 30, MONO); ctx.textAlign = "right"; ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.fillText("HOMELABBER", W - pad, footerY + footerH / 2 + 2);
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 
     ctx.restore();
