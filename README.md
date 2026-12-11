@@ -6,8 +6,10 @@ A dark-mode web page for the Coder HomeLab community. Upload a photo, fill in Na
 
 ## Privacy
 
-- Everything runs in your browser. Photos and form data are never uploaded, stored or sent anywhere.
-- No cookies, analytics, trackers or third-party requests: fonts and logos are served from this site, and a Content Security Policy blocks any other origin.
+- Unlock form: visitors enter their name and email and agree to the [Coder community guidelines](https://coder.com/docs/about/contributing/CODE_OF_CONDUCT) before using the generator. By default (empty `formGuid` in `config.js`) nothing is sent anywhere. When a HubSpot form GUID is set, only the name, email and consent go to HubSpot, and the overlay links the [Coder privacy policy](https://coder.com/legal/privacy-policy).
+- Photos and badge details are never uploaded, stored or sent anywhere.
+- The browser remembers that the generator was unlocked (one local storage flag, no email or name).
+- No cookies, analytics or trackers. Fonts and logos are served from this site, and a Content Security Policy blocks every other origin except the HubSpot form endpoint (api.hsforms.com), which is only called when a form GUID is configured.
 - The downloaded PNG is redrawn on a canvas, so it carries none of the original photo's metadata (EXIF, GPS location).
 - The site is hosted on GitHub Pages, which keeps its own standard access logs (see GitHub's privacy statement).
 
@@ -27,6 +29,7 @@ The badge number is decorative. It is not a Coder license key and does not grant
 - `styles.css` dark theme (Coder palette)
 - `app.js` canvas badge renderer + PNG export
 - `moderation.js` badge text filter
+- `gate.js` + `config.js` unlock overlay and where it sends sign-ups
 - `homelab-logo-*.svg` Coder HomeLab logos (Coder trademarks; used with Coder's brand guidelines, https://coder.com/brand)
 - `fonts/` Geist and Geist Mono (SIL Open Font License 1.1, see `fonts/LICENSE.txt`)
 

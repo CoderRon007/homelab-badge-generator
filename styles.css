@@ -103,3 +103,25 @@ body { background-attachment: fixed; }
 .field.invalid { border-color: #ff4d4d; }
 .field.invalid .label { color: #ff6b6b; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- unlock overlay ---------- */
+.gate {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; overflow-y: auto;
+  background: radial-gradient(800px 500px at 80% -10%, rgba(161, 48, 0, 0.35), transparent 60%), rgba(9, 11, 11, 0.92);
+  backdrop-filter: blur(10px);
+}
+.gate[hidden] { display: none !important; }
+.gate-card {
+  width: min(520px, 100%); background: var(--cinder); border: 1px solid var(--smoke); border-radius: 22px;
+  padding: 36px; display: grid; gap: 14px; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+}
+.gate-logo { height: 34px; width: auto; justify-self: start; }
+.gate-eyebrow { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.gate-card h2 { margin: 0; font-size: 32px; letter-spacing: -0.01em; }
+.gate-sub { margin: 0 0 6px; color: #b5b1bb; }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; color: #d8d5dc; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--sunset); }
+.check a, .gate-note a { color: var(--ember); }
+.gate-error { margin: 0; color: #ff6b6b; font-size: 14px; }
+.gate-btn { width: 100%; margin-top: 6px; }
+.gate-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
