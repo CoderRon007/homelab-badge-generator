@@ -1,18 +1,30 @@
-# Homelab Badge Generator
+# Coder HomeLab Badge Generator
 
-Dark-mode web app: users upload a photo, fill in Name, GitHub username (optional), Infrastructure and Hardware, pick why they homelab (Control, Learning, Customization, Privacy, Mastery, Experimentation), and download a conference-style badge as a 1080x1620 PNG.
+Live: https://coderron007.github.io/homelab-badge-generator/
 
-No build step or dependencies. Everything runs in the browser (photos never leave the user's machine).
+A dark-mode web page for the Coder HomeLab community. Upload a photo, fill in Name, GitHub username (optional), Infrastructure and Hardware, pick why you homelab (Control, Learning, Customization, Privacy, Mastery, Experimentation), and download a conference-style badge as a 1080x1620 PNG.
 
-## Run
+## Privacy
+
+- Everything runs in your browser. Photos and form data are never uploaded, stored or sent anywhere.
+- No cookies, analytics, trackers or third-party requests: fonts and logos are served from this site, and a Content Security Policy blocks any other origin.
+- The downloaded PNG is redrawn on a canvas, so it carries none of the original photo's metadata (EXIF, GPS location).
+- The site is hosted on GitHub Pages, which keeps its own standard access logs (see GitHub's privacy statement).
+
+The badge number is decorative. It is not a Coder license key and does not grant or prove a Homelab license.
+
+## Run locally
 
 ```sh
-./serve.sh        # serves on http://localhost:3000
+./serve.sh        # http://localhost:3000
 ```
 
 ## Files
 
 - `index.html` form + live preview
-- `styles.css` dark theme (Coder palette: Black, Cinder, Smoke, Ember, Sunset)
+- `styles.css` dark theme (Coder palette)
 - `app.js` canvas badge renderer + PNG export
-- `homelab-logo-*.svg` official Coder HomeLab logos (from the program logo pack)
+- `homelab-logo-*.svg` Coder HomeLab logos (Coder trademarks; used with Coder's brand guidelines, https://coder.com/brand)
+- `fonts/` Geist and Geist Mono (SIL Open Font License 1.1, see `fonts/LICENSE.txt`)
+
+The Coder and Coder HomeLab names and logos are trademarks of Coder and are not covered by any code license.

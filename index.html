@@ -3,10 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
   <title>Homelab Badge Generator · Coder</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -60,12 +59,13 @@
         <button type="button" class="btn primary" id="download">Download badge (PNG)</button>
         <button type="button" class="btn ghost" id="reset">Reset</button>
       </div>
+      <p class="privacy mono" id="status" role="status">Your photo and details never leave your browser. Nothing is uploaded or stored.</p>
     </section>
 
     <section class="panel preview-panel">
       <span class="mono label preview-label">LIVE PREVIEW <span class="tinker">// Tinkering…</span></span>
       <div class="lanyard" aria-hidden="true"></div>
-      <canvas id="badge" width="1080" height="1620" aria-label="Badge preview"></canvas>
+      <canvas id="badge" width="1080" height="1620" role="img" aria-label="Preview of your Coder HomeLab badge"></canvas>
     </section>
   </main>
   <script src="app.js"></script>

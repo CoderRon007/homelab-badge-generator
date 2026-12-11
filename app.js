@@ -128,7 +128,7 @@
     // side column next to photo: license id + barcode
     const id = "HL-" + String(hash((s.name || "homelab") + s.github) % 100000).padStart(5, "0");
     const sx = px + ps + 48, sw = W - pad - sx;
-    ctx.fillStyle = C.ember; ctx.font = font(500, 24, MONO); ctx.fillText("LICENSE NO.", sx, py + 30);
+    ctx.fillStyle = C.ember; ctx.font = font(500, 24, MONO); ctx.fillText("BADGE NO.", sx, py + 30);
     ctx.fillStyle = C.white; ctx.font = font(600, 46, MONO); ctx.fillText(id, sx, py + 86);
     ctx.fillStyle = C.ember; ctx.font = font(500, 24, MONO); ctx.fillText("ISSUED", sx, py + 156);
     ctx.fillStyle = C.white; ctx.font = font(600, 36, MONO);
@@ -215,7 +215,11 @@
   }));
 
   function loadPhoto(file) {
-    if (!file || !file.type.startsWith("image/")) return;
+    const status = document.getElementById("status");
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp|gif|avif|heic|heif)$/i.test(file.type)) { status.textContent = "Please choose a PNG, JPG, WebP or GIF image."; status.classList.add("error"); return; }
+    if (file.size > 15 * 1024 * 1024) { status.textContent = "That photo is over 15 MB. Please pick a smaller one."; status.classList.add("error"); return; }
+    status.textContent = "Your photo and details never leave your browser. Nothing is uploaded or stored."; status.classList.remove("error");
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
@@ -224,6 +228,7 @@
       photoDrop.classList.add("has-photo");
       render();
     };
+    img.onerror = () => { URL.revokeObjectURL(url); status.textContent = "Your browser can't read that image. Try a PNG or JPG."; status.classList.add("error"); };
     img.src = url;
   }
   photoInput.addEventListener("change", (e) => loadPhoto(e.target.files[0]));
@@ -257,5 +262,5 @@
   chips.forEach((c) => { if (preWhy.includes(c.textContent.trim().toLowerCase())) c.setAttribute("aria-pressed", "true"); });
 
   render();
-  if (document.fonts) document.fonts.ready.then(render);
+  if (document.fonts) Promise.all([document.fonts.load(`800 40px "Geist"`), document.fonts.load(`500 20px "Geist Mono"`)]).catch(() => {}).finally(render);
 })();
