@@ -200,7 +200,7 @@
     ctx.fillStyle = C.white; ctx.font = font(800, 64); ctx.textBaseline = "middle";
     ctx.fillText("HOMELABBER", pad, footerY + footerH / 2 + 2);
     ctx.font = font(500, 26, MONO); ctx.textAlign = "right"; ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillText("CODER.COM/HOMELAB", W - pad, footerY + footerH / 2 + 2);
+    ctx.fillText("CODER.COM", W - pad, footerY + footerH / 2 + 2);
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 
     ctx.restore();
@@ -250,6 +250,12 @@
     photoDrop.classList.remove("has-photo");
     render();
   });
+
+  // Optional prefill from URL (?name=&github=&infra=&hardware=&why=Learning,Privacy), handy for sharing/testing
+  const qp = new URLSearchParams(location.search);
+  for (const k of Object.keys(inputs)) if (qp.get(k)) inputs[k].value = qp.get(k);
+  const preWhy = (qp.get("why") || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  chips.forEach((c) => { if (preWhy.includes(c.textContent.trim().toLowerCase())) c.setAttribute("aria-pressed", "true"); });
 
   render();
   if (document.fonts) document.fonts.ready.then(render);

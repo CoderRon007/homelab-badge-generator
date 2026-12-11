@@ -12,7 +12,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; background: var(--black); color: var(--white); font-family: var(--sans); }
+html, body { margin: 0; min-height: 100vh; background: var(--black); color: var(--white); font-family: var(--sans); }
 body {
   background:
     radial-gradient(900px 500px at 85% -10%, rgba(161, 48, 0, 0.28), transparent 60%),
@@ -87,3 +87,6 @@ body {
   .fields { width: 100%; }
   .chips { grid-template-columns: repeat(2, 1fr); }
 }
+
+body { background-attachment: fixed; }
+[hidden] { display: none !important; }
