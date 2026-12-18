@@ -8,7 +8,7 @@
   const KEY = "coder-homelab-badge-unlocked", ID_KEY = "coder-homelab-signup-id";
   const $ = (id) => document.getElementById(id);
   const gate = $("gate"), main = document.querySelector("main");
-  const form = $("gateForm"), nameEl = $("gateName"), emailEl = $("gateEmail"), hpEl = $("gateWebsite");
+  const form = $("gateForm"), nameEl = $("gateName"), emailEl = $("gateEmail");
   const agreeEl = $("gateAgree"), errEl = $("gateError"), btn = $("gateSubmit");
 
   $("gateGuidelines").href = cfg.guidelinesUrl;
@@ -68,7 +68,7 @@
         const res = await fetch(`${cfg.api}/unlock`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, agree: true, website: hpEl.value, page: location.origin + location.pathname }),
+          body: JSON.stringify({ name, email, agree: true, page: location.origin + location.pathname }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.id) { reset(); return showError(MESSAGES[data.error] || "Something went wrong saving your details. Please try again in a moment."); }
